@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Agenda de Obra — ENTH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#13161b;
+  --bg-elev:#1a1e25;
+  --card:#1e2229;
+  --card-hover:#252a32;
+  --line:#2c313a;
+  --line-bright:#3a414d;
+  --steel:#5b6472;
+  --bone:#e9e6df;
+  --bone-dim:#9aa0aa;
+  --bone-faint:#6b7280;
+  --copper:#c8763a;
+  --copper-bright:#e08a48;
+  --copper-dim:#7a4a28;
+  --ok:#5fa777;
+  --warn:#d6a23a;
+  --danger:#c2563f;
+  --radius:3px;
+  --font-display:'Barlow Condensed',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--bone);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+  min-height:100vh;
+}
+::selection{background:var(--copper-dim);color:var(--bone);}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+:focus-visible{outline:2px solid var(--copper-bright);outline-offset:2px;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+/* steel rule */
+.steel-rule{
+  height:6px;
+  background:repeating-linear-gradient(90deg,var(--copper) 0 14px,var(--copper-dim) 14px 16px);
+  border-radius:2px;
+}
+
+/* ============ APP SHELL ============ */
+#app{display:flex;min-height:100vh;}
+
+/* ---- Sidebar (desktop) ---- */
+#sidebar{
+  width:230px;
+  flex-shrink:0;
+  background:var(--bg-elev);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+.brand{
+  padding:22px 18px 16px;
+  border-bottom:1px solid var(--line);
+}
+.brand-mark{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:26px;
+  letter-spacing:0.06em;
+  color:var(--bone);
+  line-height:1;
+}
+.brand-mark span{color:var(--copper);}
+.brand-sub{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:0.12em;
+  color:var(--bone-faint);
+  text-transform:uppercase;
+  margin-top:6px;
+}
+nav#navlist{flex:1;overflow-y:auto;padding:10px 0;}
+.nav-section-label{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:0.14em;
+  color:var(--bone-faint);
+  text-transform:uppercase;
+  padding:14px 18px 6px;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:9px 18px;
+  color:var(--bone-dim);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+  border-left:2px solid transparent;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.nav-item:hover{background:var(--card-hover);color:var(--bone);}
+.nav-item.active{
+  background:var(--card-hover);
+  color:var(--copper-bright);
+  border-left-color:var(--copper);
+}
+.nav-icon{width:18px;text-align:center;flex-shrink:0;font-size:15px;}
+.sidebar-foot{
+  padding:14px 18px;
+  border-top:1px solid var(--line);
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--bone-faint);
+}
+
+/* ---- Main ---- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;}
+#topbar{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 16px;
+  background:var(--bg-elev);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:30;
+}
+#topbar .brand-mark{font-size:20px;}
+#menuBtn{
+  background:none;border:1px solid var(--line-bright);color:var(--bone);
+  width:38px;height:38px;border-radius:var(--radius);font-size:18px;
+}
+#content{
+  flex:1;
+  padding:26px 32px 60px;
+  max-width:1180px;
+  width:100%;
+}
+.page-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  margin-bottom:18px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.page-title{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:30px;
+  letter-spacing:0.01em;
+  text-transform:uppercase;
+}
+.page-eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.1em;
+  color:var(--copper);
+  text-transform:uppercase;
+  margin-bottom:4px;
+  display:block;
+}
+
+.page{display:none;}
+.page.active{display:block;animation:fadein .18s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---- Cards / grid ---- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+}
+.grid{display:grid;gap:14px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:900px){.grid-3,.grid-4{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:560px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+.stat-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-left:3px solid var(--copper);
+  border-radius:var(--radius);
+  padding:14px 16px;
+}
+.stat-label{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:0.1em;
+  color:var(--bone-faint);
+  text-transform:uppercase;
+}
+.stat-value{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:28px;
+  margin-top:2px;
+}
+.stat-value small{font-size:14px;color:var(--bone-faint);font-weight:500;}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--card-hover);
+  border:1px solid var(--line-bright);
+  color:var(--bone);
+  padding:9px 16px;
+  border-radius:var(--radius);
+  font-size:13px;
+  font-weight:600;
+  transition:border-color .12s,background .12s;
+}
+.btn:hover{border-color:var(--copper);}
+.btn-primary{background:var(--copper);border-color:var(--copper);color:#1a1206;}
+.btn-primary:hover{background:var(--copper-bright);border-color:var(--copper-bright);}
+.btn-danger{border-color:var(--danger);color:var(--danger);background:transparent;}
+.btn-danger:hover{background:var(--danger);color:var(--bone);}
+.btn-sm{padding:6px 11px;font-size:12px;}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center;}
+
+/* form */
+.field{margin-bottom:13px;}
+.field label{
+  display:block;font-size:12px;font-weight:600;color:var(--bone-dim);
+  margin-bottom:5px;font-family:var(--font-mono);letter-spacing:0.03em;
+}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--bg-elev);border:1px solid var(--line-bright);
+  color:var(--bone);padding:9px 11px;border-radius:var(--radius);font-size:14px;
+}
+.field textarea{resize:vertical;min-height:70px;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--copper);}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;}
+.form-row .field{flex:1;min-width:140px;}
+
+/* table */
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.tbl th{
+  text-align:left;font-family:var(--font-mono);font-size:10.5px;
+  letter-spacing:0.06em;text-transform:uppercase;color:var(--bone-faint);
+  padding:9px 10px;border-bottom:1px solid var(--line-bright);white-space:nowrap;
+}
+table.tbl td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+table.tbl tr:hover td{background:rgba(255,255,255,.015);}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);}
+.tbl-wrap table.tbl{border:none;}
+.tbl-wrap th:first-child,.tbl-wrap td:first-child{padding-left:14px;}
+
+/* badge */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.04em;
+  padding:3px 8px;border-radius:20px;text-transform:uppercase;font-weight:600;
+}
+.badge-ok{background:rgba(95,167,119,.15);color:var(--ok);}
+.badge-warn{background:rgba(214,162,58,.15);color:var(--warn);}
+.badge-danger{background:rgba(194,86,63,.15);color:var(--danger);}
+.badge-neutral{background:rgba(155,160,170,.15);color:var(--bone-dim);}
+
+.empty{
+  text-align:center;padding:50px 20px;color:var(--bone-faint);
+}
+.empty .empty-icon{font-size:34px;margin-bottom:10px;opacity:.5;}
+.empty-title{font-family:var(--font-display);font-size:18px;color:var(--bone-dim);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px;}
+
+.section-title{
+  font-family:var(--font-display);font-weight:700;font-size:16px;
+  text-transform:uppercase;letter-spacing:.03em;margin:26px 0 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.section-title:first-child{margin-top:0;}
+
+/* progress bar */
+.prog-track{height:8px;background:var(--bg-elev);border:1px solid var(--line);border-radius:20px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--copper-dim),var(--copper));border-radius:20px;transition:width .4s ease;}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;}
+.tab{
+  padding:9px 14px;font-size:13px;font-weight:600;color:var(--bone-faint);
+  border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;
+}
+.tab.active{color:var(--copper-bright);border-bottom-color:var(--copper);}
+
+/* photo grid */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.photo-item{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--bg-elev);aspect-ratio:4/3;}
+.photo-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.photo-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.75));padding:14px 8px 6px;font-size:11px;}
+.photo-del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:none;color:var(--bone);width:24px;height:24px;border-radius:3px;font-size:13px;}
+
+/* modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
+  align-items:center;justify-content:center;z-index:100;padding:16px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--bg-elev);border:1px solid var(--line-bright);border-radius:6px;
+  max-width:480px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.modal-title{font-family:var(--font-display);font-weight:700;font-size:19px;text-transform:uppercase;}
+.modal-close{background:none;border:none;color:var(--bone-faint);font-size:20px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+
+/* mobile bottom nav */
+#bottomnav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:var(--bg-elev);border-top:1px solid var(--line);
+  z-index:40;padding:6px 2px;padding-bottom:max(6px,env(safe-area-inset-bottom));
+}
+#bottomnav .bn-row{display:flex;overflow-x:auto;gap:2px;}
+.bn-item{
+  flex:1 0 auto;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 4px;color:var(--bone-faint);font-size:10px;font-weight:600;text-decoration:none;
+}
+.bn-item.active{color:var(--copper-bright);}
+.bn-item span.bn-icon{font-size:17px;}
+
+/* mobile drawer */
+#drawerOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;}
+#drawerOverlay.open{display:block;}
+#drawer{
+  position:fixed;top:0;left:0;bottom:0;width:260px;background:var(--bg-elev);
+  border-right:1px solid var(--line);z-index:51;transform:translateX(-100%);transition:transform .2s ease;
+  display:flex;flex-direction:column;
+}
+#drawer.open{transform:translateX(0);}
+
+/* responsive */
+@media (max-width:880px){
+  #sidebar{display:none;}
+  #topbar{display:flex;}
+  #content{padding:18px 16px 90px;}
+  #bottomnav{display:block;}
+  .page-title{font-size:24px;}
+}
+
+/* misc */
+.muted{color:var(--bone-faint);}
+.flex{display:flex;}
+.flex-between{display:flex;align-items:center;justify-content:space-between;}
+.gap-8{gap:8px;}
+.toast-wrap{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:8px;}
+@media (max-width:880px){.toast-wrap{bottom:78px;left:16px;right:16px;}}
+.toast{
+  background:var(--bg-elev);border:1px solid var(--copper);border-left:4px solid var(--copper);
+  padding:11px 16px;border-radius:var(--radius);font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.4);
+  animation:toastin .2s ease;
+}
+@keyframes toastin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.avatar{
+  width:32px;height:32px;border-radius:50%;background:var(--copper-dim);color:var(--bone);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;
+}
+.item-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);}
+.item-row:last-child{border-bottom:none;}
+textarea#fakeMeasure{position:absolute;visibility:hidden;}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== Sidebar (desktop) ===== -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">ENTH</div>
+      <div class="brand-sub">Agenda de Obra</div>
+    </div>
+    <nav id="navlist"></nav>
+    <div class="sidebar-foot">ENTH · 2026</div>
+  </aside>
+
+  <!-- ===== Mobile drawer ===== -->
+  <div id="drawerOverlay" onclick="closeDrawer()"></div>
+  <aside id="drawer">
+    <div class="brand">
+      <div class="brand-mark">ENTH</div>
+      <div class="brand-sub">Agenda de Obra</div>
+    </div>
+    <nav id="navlistMobile" style="flex:1;overflow-y:auto;padding:10px 0;"></nav>
+    <div class="sidebar-foot">ENTH · 2026</div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div id="main">
+    <div id="topbar">
+      <button id="menuBtn" onclick="openDrawer()">☰</button>
+      <div class="brand-mark">ENTH</div>
+      <div style="width:38px;"></div>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <!-- ===== Bottom nav (mobile) ===== -->
+  <nav id="bottomnav"><div class="bn-row" id="bottomnavRow"></div></nav>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script>
+/* ============================================================
+   ENTH — AGENDA DE OBRA
+   Almacenamiento persistente vía window.storage (compartido)
+   ============================================================ */
+
+const PAGES = [
+  {group:"PRINCIPAL", items:[
+    {id:"hoy", label:"Hoy", icon:"📋"},
+    {id:"obra", label:"En Obra", icon:"🏗️"},
+    {id:"actividades", label:"Actividades", icon:"📝"},
+  ]},
+  {group:"EQUIPO", items:[
+    {id:"asistencia", label:"Asistencia", icon:"👷"},
+    {id:"personal", label:"Personal", icon:"👥"},
+    {id:"contratistas", label:"Contratistas", icon:"🔨"},
+  ]},
+  {group:"GESTIÓN", items:[
+    {id:"reportes", label:"Reportes", icon:"📊"},
+    {id:"fotos", label:"Fotos", icon:"📷"},
+    {id:"planos", label:"Planos", icon:"📐"},
+    {id:"compras", label:"Compras", icon:"🛒"},
+    {id:"gantt", label:"Gantt", icon:"📅"},
+  ]},
+];
+
+let STATE = {
+  activities: [],   // {id, fecha, titulo, area, estado, responsable, notas}
+  attendance: [],   // {id, fecha, nombre, rol, estado, horaEntrada}
+  personnel: [],    // {id, nombre, rol, telefono, activo}
+  contractors: [],  // {id, empresa, contacto, especialidad, estado}
+  photos: [],       // {id, fecha, caption, dataUrl}
+  plans: [],        // {id, nombre, categoria, fecha}
+  purchases: [],    // {id, fecha, item, proveedor, monto, estado}
+  ganttTasks: [],   // {id, nombre, inicio, fin, progreso, area}
+};
+
+let currentPage = "hoy";
+
+/* ---------- Storage helpers ---------- */
+async function loadAll(){
+  const keys = Object.keys(STATE);
+  for(const k of keys){
+    try{
+      const res = await window.storage.get('enth:'+k, true);
+      if(res && res.value){ STATE[k] = JSON.parse(res.value); }
+    }catch(e){ /* key doesn't exist yet, keep default */ }
+  }
+}
+async function save(key){
+  try{
+    await window.storage.set('enth:'+key, JSON.stringify(STATE[key]), true);
+  }catch(e){
+    toast('No se pudo guardar. Intenta de nuevo.', 'danger');
+  }
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'});
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, type='ok'){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .25s'; setTimeout(()=>el.remove(),250); }, 2600);
+}
+
+/* ---------- Modal ---------- */
+function openModal(html){
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click', e=>{
+  if(e.target.id === 'modalOverlay') closeModal();
+});
+
+/* ---------- Drawer (mobile) ---------- */
+function openDrawer(){
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+}
+
+/* ---------- Navigation ---------- */
+function buildNav(){
+  const navHtml = (mobile)=> PAGES.map(g=>`
+    <div class="nav-section-label">${g.group}</div>
+    ${g.items.map(it=>`
+      <a href="#" class="nav-item ${it.id===currentPage?'active':''}" data-page="${it.id}" onclick="goPage('${it.id}');${mobile?'closeDrawer();':''}return false;">
+        <span class="nav-icon">${it.icon}</span>${it.label}
+      </a>`).join('')}
+  `).join('');
+  document.getElementById('navlist').innerHTML = navHtml(false);
+  document.getElementById('navlistMobile').innerHTML = navHtml(true);
+
+  const flatItems = PAGES.flatMap(g=>g.items);
+  document.getElementById('bottomnavRow').innerHTML = flatItems.map(it=>`
+    <a href="#" class="bn-item ${it.id===currentPage?'active':''}" onclick="goPage('${it.id}');return false;">
+      <span class="bn-icon">${it.icon}</span>${it.label}
+    </a>`).join('');
+}
+
+function goPage(id){
+  currentPage = id;
+  buildNav();
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Render dispatcher ---------- */
+function render(){
+  const c = document.getElementById('content');
+  const renderers = {
+    hoy: renderHoy,
+    obra: renderObra,
+    actividades: renderActividades,
+    asistencia: renderAsistencia,
+    personal: renderPersonal,
+    contratistas: renderContratistas,
+    reportes: renderReportes,
+    fotos: renderFotos,
+    planos: renderPlanos,
+    compras: renderCompras,
+    gantt: renderGantt,
+  };
+  c.innerHTML = (renderers[currentPage] || renderHoy)();
+}
+
+/* ============================================================
+   PAGE: HOY
+   ============================================================ */
+function renderHoy(){
+  const hoy = todayISO();
+  const presentes = STATE.attendance.filter(a=>a.fecha===hoy && a.estado==='presente').length;
+  const totalPersonal = STATE.personnel.filter(p=>p.activo).length;
+  const actHoy = STATE.activities.filter(a=>a.fecha===hoy);
+  const pendCompras = STATE.purchases.filter(p=>p.estado==='pendiente').length;
+  const avgProgress = STATE.ganttTasks.length
+    ? Math.round(STATE.ganttTasks.reduce((s,t)=>s+Number(t.progreso||0),0)/STATE.ganttTasks.length)
+    : 0;
+
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">${new Date().toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'})}</span>
+      <div class="page-title">Resumen del Día</div></div>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:22px;">
+      <div class="stat-card">
+        <div class="stat-label">Personal en obra hoy</div>
+        <div class="stat-value">${presentes}<small> / ${totalPersonal}</small></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Actividades hoy</div>
+        <div class="stat-value">${actHoy.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Compras pendientes</div>
+        <div class="stat-value">${pendCompras}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avance general</div>
+        <div class="stat-value">${avgProgress}<small>%</small></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:22px;">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:var(--bone-faint);text-transform:uppercase;">Avance de obra</span>
+        <span style="font-family:var(--font-display);font-weight:700;color:var(--copper-bright);">${avgProgress}%</span>
+      </div>
+      <div class="steel-rule" style="width:${Math.max(avgProgress,3)}%;max-width:100%;"></div>
+    </div>
+
+    <div class="section-title">📝 Actividades de hoy</div>
+    ${actHoy.length ? `
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Actividad</th><th>Área</th><th>Responsable</th><th>Estado</th></tr>
+        ${actHoy.map(a=>`
+          <tr>
+            <td>${escapeHtml(a.titulo)}</td>
+            <td class="muted">${escapeHtml(a.area)||'—'}</td>
+            <td class="muted">${escapeHtml(a.responsable)||'—'}</td>
+            <td>${estadoBadge(a.estado)}</td>
+          </tr>`).join('')}
+      </table></div>
+    ` : emptyState('📋','Sin actividades registradas hoy','Agrega una desde la sección Actividades.')}
+
+    <div class="section-title" style="margin-top:26px;">👷 Asistencia de hoy</div>
+    ${renderAttendanceTodayMini(hoy)}
+  `;
+}
+
+function renderAttendanceTodayMini(hoy){
+  const list = STATE.attendance.filter(a=>a.fecha===hoy);
+  if(!list.length) return emptyState('👷','Sin asistencia marcada hoy','Regístrala desde la sección Asistencia.');
+  return `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Nombre</th><th>Rol</th><th>Hora</th><th>Estado</th></tr>
+      ${list.map(a=>`
+        <tr><td>${escapeHtml(a.nombre)}</td><td class="muted">${escapeHtml(a.rol)||'—'}</td>
+        <td class="muted">${escapeHtml(a.horaEntrada)||'—'}</td><td>${attendanceBadge(a.estado)}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+function estadoBadge(estado){
+  const map = {
+    'pendiente': '<span class="badge badge-neutral">Pendiente</span>',
+    'en-proceso': '<span class="badge badge-warn">En proceso</span>',
+    'completada': '<span class="badge badge-ok">Completada</span>',
+    'retrasada': '<span class="badge badge-danger">Retrasada</span>',
+  };
+  return map[estado] || `<span class="badge badge-neutral">${escapeHtml(estado||'—')}</span>`;
+}
+function attendanceBadge(estado){
+  const map = {
+    'presente':'<span class="badge badge-ok">Presente</span>',
+    'ausente':'<span class="badge badge-danger">Ausente</span>',
+    'tarde':'<span class="badge badge-warn">Tarde</span>',
+    'permiso':'<span class="badge badge-neutral">Permiso</span>',
+  };
+  return map[estado] || `<span class="badge badge-neutral">${escapeHtml(estado||'—')}</span>`;
+}
+function emptyState(icon,title,sub){
+  return `<div class="empty"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div>${sub}</div></div>`;
+}
+
+/* ============================================================
+   PAGE: EN OBRA  (vista operativa rápida del día)
+   ============================================================ */
+function renderObra(){
+  const hoy = todayISO();
+  const enProceso = STATE.activities.filter(a=>a.estado==='en-proceso');
+  const retrasadas = STATE.activities.filter(a=>a.estado==='retrasada');
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Estado operativo</span><div class="page-title">En Obra</div></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:6px;">
+      <div>
+        <div class="section-title">🟡 En proceso (${enProceso.length})</div>
+        ${enProceso.length ? listActivities(enProceso) : emptyState('🏗️','Nada en proceso','Las actividades en curso aparecerán aquí.')}
+      </div>
+      <div>
+        <div class="section-title">🔴 Retrasadas (${retrasadas.length})</div>
+        ${retrasadas.length ? listActivities(retrasadas) : emptyState('✅','Sin retrasos','Buen ritmo de obra.')}
+      </div>
+    </div>
+  `;
+}
+function listActivities(arr){
+  return `<div class="card" style="padding:6px 16px;">
+    ${arr.map(a=>`
+      <div class="item-row">
+        <div style="flex:1;">
+          <div style="font-weight:600;">${escapeHtml(a.titulo)}</div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(a.area)||'—'} · ${fmtDate(a.fecha)}</div>
+        </div>
+        ${estadoBadge(a.estado)}
+      </div>`).join('')}
+  </div>`;
+}
+
+/* ============================================================
+   PAGE: ACTIVIDADES
+   ============================================================ */
+function renderActividades(){
+  const rows = [...STATE.activities].sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||''));
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Bitácora</span><div class="page-title">Actividades</div></div>
+      <button class="btn btn-primary" onclick="openActivityForm()">+ Nueva actividad</button>
+    </div>
+    ${rows.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Fecha</th><th>Actividad</th><th>Área</th><th>Responsable</th><th>Estado</th><th></th></tr>
+      ${rows.map(a=>`
+        <tr>
+          <td class="muted">${fmtDate(a.fecha)}</td>
+          <td>${escapeHtml(a.titulo)}</td>
+          <td class="muted">${escapeHtml(a.area)||'—'}</td>
+          <td class="muted">${escapeHtml(a.responsable)||'—'}</td>
+          <td>${estadoBadge(a.estado)}</td>
+          <td>
+            <button class="btn btn-sm" onclick="openActivityForm('${a.id}')">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('activities','${a.id}','Actividades')">✕</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>
+    ` : emptyState('📝','Aún no hay actividades','Crea la primera con el botón de arriba.')}
+  `;
+}
+function openActivityForm(id){
+  const item = id ? STATE.activities.find(x=>x.id===id) : null;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${item?'Editar':'Nueva'} actividad</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="activityForm">
+      <div class="field"><label>Título</label><input name="titulo" required value="${escapeHtml(item?.titulo)||''}"></div>
+      <div class="form-row">
+        <div class="field"><label>Fecha</label><input type="date" name="fecha" required value="${item?.fecha||todayISO()}"></div>
+        <div class="field"><label>Área</label><input name="area" value="${escapeHtml(item?.area)||''}" placeholder="Ej. Nivel 2 / Fachada"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Responsable</label><input name="responsable" value="${escapeHtml(item?.responsable)||''}"></div>
+        <div class="field"><label>Estado</label>
+          <select name="estado">
+            ${['pendiente','en-proceso','completada','retrasada'].map(s=>`<option value="${s}" ${item?.estado===s?'selected':''}>${s.replace('-',' ')}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Notas</label><textarea name="notas">${escapeHtml(item?.notas)||''}</textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('activityForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = Object.fromEntries(f.entries());
+    if(item){ Object.assign(item, data); }
+    else { STATE.activities.push({id:uid(), ...data}); }
+    await save('activities');
+    closeModal(); render(); toast('Actividad guardada');
+  };
+}
+
+/* ============================================================
+   PAGE: ASISTENCIA
+   ============================================================ */
+function renderAsistencia(){
+  const hoy = todayISO();
+  const rows = [...STATE.attendance].sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||''));
+  const presentesHoy = rows.filter(r=>r.fecha===hoy && r.estado==='presente').length;
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">${presentesHoy} presentes hoy</span><div class="page-title">Asistencia</div></div>
+      <button class="btn btn-primary" onclick="openAttendanceForm()">+ Marcar asistencia</button>
+    </div>
+    ${rows.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Fecha</th><th>Nombre</th><th>Rol</th><th>Hora</th><th>Estado</th><th></th></tr>
+      ${rows.map(a=>`
+        <tr>
+          <td class="muted">${fmtDate(a.fecha)}</td>
+          <td>${escapeHtml(a.nombre)}</td>
+          <td class="muted">${escapeHtml(a.rol)||'—'}</td>
+          <td class="muted">${escapeHtml(a.horaEntrada)||'—'}</td>
+          <td>${attendanceBadge(a.estado)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteItem('attendance','${a.id}','Asistencia')">✕</button></td>
+        </tr>`).join('')}
+    </table></div>
+    ` : emptyState('👷','Sin registros de asistencia','Marca la primera con el botón de arriba.')}
+  `;
+}
+function openAttendanceForm(){
+  const personnelOptions = STATE.personnel.filter(p=>p.activo).map(p=>`<option value="${escapeHtml(p.nombre)}" data-rol="${escapeHtml(p.rol)}">${escapeHtml(p.nombre)}</option>`).join('');
+  openModal(`
+    <div class="modal-head"><div class="modal-title">Marcar asistencia</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="attForm">
+      <div class="field"><label>Nombre</label>
+        ${personnelOptions ? `<input list="personnelList" name="nombre" required placeholder="Selecciona o escribe">
+        <datalist id="personnelList">${personnelOptions}</datalist>` : `<input name="nombre" required placeholder="Nombre del trabajador">`}
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Fecha</label><input type="date" name="fecha" required value="${todayISO()}"></div>
+        <div class="field"><label>Hora de entrada</label><input type="time" name="horaEntrada"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Rol</label><input name="rol" placeholder="Ej. Albañil, Electricista"></div>
+        <div class="field"><label>Estado</label>
+          <select name="estado">
+            <option value="presente">Presente</option>
+            <option value="tarde">Tarde</option>
+            <option value="ausente">Ausente</option>
+            <option value="permiso">Permiso</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('attForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    STATE.attendance.push({id:uid(), ...data});
+    await save('attendance');
+    closeModal(); render(); toast('Asistencia registrada');
+  };
+}
+
+/* ============================================================
+   PAGE: PERSONAL
+   ============================================================ */
+function renderPersonal(){
+  const rows = [...STATE.personnel].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">${rows.filter(r=>r.activo).length} activos</span><div class="page-title">Personal</div></div>
+      <button class="btn btn-primary" onclick="openPersonnelForm()">+ Agregar</button>
+    </div>
+    ${rows.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Nombre</th><th>Rol</th><th>Teléfono</th><th>Estado</th><th></th></tr>
+      ${rows.map(p=>`
+        <tr>
+          <td>${escapeHtml(p.nombre)}</td>
+          <td class="muted">${escapeHtml(p.rol)||'—'}</td>
+          <td class="muted">${escapeHtml(p.telefono)||'—'}</td>
+          <td>${p.activo ? '<span class="badge badge-ok">Activo</span>' : '<span class="badge badge-neutral">Inactivo</span>'}</td>
+          <td>
+            <button class="btn btn-sm" onclick="openPersonnelForm('${p.id}')">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('personnel','${p.id}','Personal')">✕</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>
+    ` : emptyState('👥','Sin personal registrado','Agrega trabajadores para usarlos luego en Asistencia.')}
+  `;
+}
+function openPersonnelForm(id){
+  const item = id ? STATE.personnel.find(x=>x.id===id) : null;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${item?'Editar':'Agregar'} personal</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="persForm">
+      <div class="field"><label>Nombre completo</label><input name="nombre" required value="${escapeHtml(item?.nombre)||''}"></div>
+      <div class="form-row">
+        <div class="field"><label>Rol / Oficio</label><input name="rol" value="${escapeHtml(item?.rol)||''}"></div>
+        <div class="field"><label>Teléfono</label><input name="telefono" value="${escapeHtml(item?.telefono)||''}"></div>
+      </div>
+      <div class="field"><label><input type="checkbox" name="activo" ${item?.activo!==false?'checked':''} style="width:auto;margin-right:6px;">Activo en obra</label></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('persForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = {nombre:f.get('nombre'), rol:f.get('rol'), telefono:f.get('telefono'), activo: f.get('activo')==='on'};
+    if(item){ Object.assign(item, data); }
+    else { STATE.personnel.push({id:uid(), ...data}); }
+    await save('personnel');
+    closeModal(); render(); toast('Personal guardado');
+  };
+}
+
+/* ============================================================
+   PAGE: CONTRATISTAS
+   ============================================================ */
+function renderContratistas(){
+  const rows = [...STATE.contractors];
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Subcontratos</span><div class="page-title">Contratistas</div></div>
+      <button class="btn btn-primary" onclick="openContractorForm()">+ Agregar</button>
+    </div>
+    ${rows.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Empresa</th><th>Contacto</th><th>Especialidad</th><th>Estado</th><th></th></tr>
+      ${rows.map(c=>`
+        <tr>
+          <td>${escapeHtml(c.empresa)}</td>
+          <td class="muted">${escapeHtml(c.contacto)||'—'}</td>
+          <td class="muted">${escapeHtml(c.especialidad)||'—'}</td>
+          <td>${contractorBadge(c.estado)}</td>
+          <td>
+            <button class="btn btn-sm" onclick="openContractorForm('${c.id}')">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('contractors','${c.id}','Contratistas')">✕</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>
+    ` : emptyState('🔨','Sin contratistas registrados','Agrega el primero con el botón de arriba.')}
+  `;
+}
+function contractorBadge(estado){
+  const map = {'activo':'<span class="badge badge-ok">Activo</span>','finalizado':'<span class="badge badge-neutral">Finalizado</span>','pausado':'<span class="badge badge-warn">Pausado</span>'};
+  return map[estado] || '<span class="badge badge-neutral">—</span>';
+}
+function openContractorForm(id){
+  const item = id ? STATE.contractors.find(x=>x.id===id) : null;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${item?'Editar':'Agregar'} contratista</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="contForm">
+      <div class="field"><label>Empresa</label><input name="empresa" required value="${escapeHtml(item?.empresa)||''}"></div>
+      <div class="form-row">
+        <div class="field"><label>Contacto</label><input name="contacto" value="${escapeHtml(item?.contacto)||''}"></div>
+        <div class="field"><label>Especialidad</label><input name="especialidad" value="${escapeHtml(item?.especialidad)||''}" placeholder="Ej. Plomería, Electricidad"></div>
+      </div>
+      <div class="field"><label>Estado</label>
+        <select name="estado">
+          <option value="activo" ${item?.estado==='activo'?'selected':''}>Activo</option>
+          <option value="pausado" ${item?.estado==='pausado'?'selected':''}>Pausado</option>
+          <option value="finalizado" ${item?.estado==='finalizado'?'selected':''}>Finalizado</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('contForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    if(item){ Object.assign(item, data); }
+    else { STATE.contractors.push({id:uid(), ...data}); }
+    await save('contractors');
+    closeModal(); render(); toast('Contratista guardado');
+  };
+}
+
+/* ============================================================
+   PAGE: REPORTES (dashboard)
+   ============================================================ */
+function renderReportes(){
+  const totalAct = STATE.activities.length;
+  const completadas = STATE.activities.filter(a=>a.estado==='completada').length;
+  const retrasadas = STATE.activities.filter(a=>a.estado==='retrasada').length;
+  const totalGastado = STATE.purchases.reduce((s,p)=>s+Number(p.monto||0),0);
+  const pendCompras = STATE.purchases.filter(p=>p.estado==='pendiente').length;
+
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Dashboard</span><div class="page-title">Reportes</div></div>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:24px;">
+      <div class="stat-card"><div class="stat-label">Actividades totales</div><div class="stat-value">${totalAct}</div></div>
+      <div class="stat-card"><div class="stat-label">Completadas</div><div class="stat-value">${completadas}</div></div>
+      <div class="stat-card"><div class="stat-label">Retrasadas</div><div class="stat-value">${retrasadas}</div></div>
+      <div class="stat-card"><div class="stat-label">Gasto en compras</div><div class="stat-value" style="font-size:22px;">$${totalGastado.toLocaleString('es-DO')}</div></div>
+    </div>
+
+    <div class="section-title">📜 Historial reciente de actividades</div>
+    ${STATE.activities.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Fecha</th><th>Actividad</th><th>Estado</th></tr>
+      ${[...STATE.activities].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,10).map(a=>`
+        <tr><td class="muted">${fmtDate(a.fecha)}</td><td>${escapeHtml(a.titulo)}</td><td>${estadoBadge(a.estado)}</td></tr>`).join('')}
+    </table></div>` : emptyState('📜','Sin historial todavía','Aparecerá cuando registres actividades.')}
+
+    <div class="section-title">🛒 Compras pendientes (${pendCompras})</div>
+    ${STATE.purchases.filter(p=>p.estado==='pendiente').length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Fecha</th><th>Ítem</th><th>Proveedor</th><th>Monto</th></tr>
+      ${STATE.purchases.filter(p=>p.estado==='pendiente').map(p=>`
+        <tr><td class="muted">${fmtDate(p.fecha)}</td><td>${escapeHtml(p.item)}</td><td class="muted">${escapeHtml(p.proveedor)||'—'}</td><td>$${Number(p.monto||0).toLocaleString('es-DO')}</td></tr>`).join('')}
+    </table></div>` : emptyState('✅','Sin compras pendientes','Todo al día.')}
+  `;
+}
+
+/* ============================================================
+   PAGE: FOTOS
+   ============================================================ */
+function renderFotos(){
+  const rows = [...STATE.photos].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">${rows.length} fotos</span><div class="page-title">Galería</div></div>
+      <button class="btn btn-primary" onclick="openPhotoForm()">+ Subir foto</button>
+    </div>
+    ${rows.length ? `<div class="photo-grid">
+      ${rows.map(p=>`
+        <div class="photo-item">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}">
+          <button class="photo-del" onclick="deleteItem('photos','${p.id}','Fotos')">✕</button>
+          <div class="photo-cap">${escapeHtml(p.caption)||fmtDate(p.fecha)}</div>
+        </div>`).join('')}
+    </div>` : emptyState('📷','Sin fotos todavía','Sube la primera foto de avance de obra.')}
+  `;
+}
+function openPhotoForm(){
+  openModal(`
+    <div class="modal-head"><div class="modal-title">Subir foto</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="photoForm">
+      <div class="field"><label>Imagen</label><input type="file" name="file" accept="image/*" required></div>
+      <div class="field"><label>Descripción</label><input name="caption" placeholder="Ej. Vaciado de losa nivel 2"></div>
+      <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${todayISO()}"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('photoForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const file = f.get('file');
+    if(!file || !file.size){ toast('Selecciona una imagen','danger'); return; }
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      STATE.photos.push({id:uid(), dataUrl:reader.result, caption:f.get('caption'), fecha:f.get('fecha')});
+      await save('photos');
+      closeModal(); render(); toast('Foto guardada');
+    };
+    reader.readAsDataURL(file);
+  };
+}
+
+/* ============================================================
+   PAGE: PLANOS
+   ============================================================ */
+function renderPlanos(){
+  const rows = [...STATE.plans];
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Documentos</span><div class="page-title">Planos</div></div>
+      <button class="btn btn-primary" onclick="openPlanForm()">+ Agregar documento</button>
+    </div>
+    ${rows.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Nombre</th><th>Categoría</th><th>Fecha</th><th></th></tr>
+      ${rows.map(p=>`
+        <tr><td>${escapeHtml(p.nombre)}</td><td class="muted">${escapeHtml(p.categoria)||'—'}</td><td class="muted">${fmtDate(p.fecha)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteItem('plans','${p.id}','Planos')">✕</button></td></tr>`).join('')}
+    </table></div>
+    ` : emptyState('📐','Sin documentos','Registra planos, permisos o especificaciones de la obra.')}
+    <div class="card" style="margin-top:16px;">
+      <div class="muted" style="font-size:12.5px;">Nota: esta sección guarda la referencia del documento (nombre, categoría, fecha). Para compartir el archivo real, usa el enlace o ubicación donde lo tengas almacenado (Drive, WhatsApp, etc.) en el campo de notas si lo necesitas.</div>
+    </div>
+  `;
+}
+function openPlanForm(){
+  openModal(`
+    <div class="modal-head"><div class="modal-title">Agregar documento</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="planForm">
+      <div class="field"><label>Nombre del documento</label><input name="nombre" required placeholder="Ej. Plano estructural - Nivel 3"></div>
+      <div class="form-row">
+        <div class="field"><label>Categoría</label><input name="categoria" placeholder="Estructural, Eléctrico, Plomería..."></div>
+        <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${todayISO()}"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('planForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    STATE.plans.push({id:uid(), ...data});
+    await save('plans');
+    closeModal(); render(); toast('Documento agregado');
+  };
+}
+
+/* ============================================================
+   PAGE: COMPRAS (Órdenes de Compra)
+   ============================================================ */
+function renderCompras(){
+  const rows = [...STATE.purchases].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const total = rows.reduce((s,p)=>s+Number(p.monto||0),0);
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Total: $${total.toLocaleString('es-DO')}</span><div class="page-title">Órdenes de Compra</div></div>
+      <button class="btn btn-primary" onclick="openPurchaseForm()">+ Nueva orden</button>
+    </div>
+    ${rows.length ? `
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Fecha</th><th>Ítem</th><th>Proveedor</th><th>Monto</th><th>Estado</th><th></th></tr>
+      ${rows.map(p=>`
+        <tr>
+          <td class="muted">${fmtDate(p.fecha)}</td>
+          <td>${escapeHtml(p.item)}</td>
+          <td class="muted">${escapeHtml(p.proveedor)||'—'}</td>
+          <td>$${Number(p.monto||0).toLocaleString('es-DO')}</td>
+          <td>${purchaseBadge(p.estado)}</td>
+          <td>
+            <button class="btn btn-sm" onclick="openPurchaseForm('${p.id}')">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteItem('purchases','${p.id}','Compras')">✕</button>
+          </td>
+        </tr>`).join('')}
+    </table></div>
+    ` : emptyState('🛒','Sin órdenes de compra','Crea la primera con el botón de arriba.')}
+  `;
+}
+function purchaseBadge(estado){
+  const map = {'pendiente':'<span class="badge badge-warn">Pendiente</span>','aprobada':'<span class="badge badge-ok">Aprobada</span>','recibida':'<span class="badge badge-ok">Recibida</span>','cancelada':'<span class="badge badge-danger">Cancelada</span>'};
+  return map[estado] || '<span class="badge badge-neutral">—</span>';
+}
+function openPurchaseForm(id){
+  const item = id ? STATE.purchases.find(x=>x.id===id) : null;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${item?'Editar':'Nueva'} orden de compra</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="purForm">
+      <div class="field"><label>Ítem / Material</label><input name="item" required value="${escapeHtml(item?.item)||''}"></div>
+      <div class="form-row">
+        <div class="field"><label>Proveedor</label><input name="proveedor" value="${escapeHtml(item?.proveedor)||''}"></div>
+        <div class="field"><label>Monto (RD$)</label><input type="number" step="0.01" name="monto" value="${item?.monto||''}"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${item?.fecha||todayISO()}"></div>
+        <div class="field"><label>Estado</label>
+          <select name="estado">
+            <option value="pendiente" ${item?.estado==='pendiente'?'selected':''}>Pendiente</option>
+            <option value="aprobada" ${item?.estado==='aprobada'?'selected':''}>Aprobada</option>
+            <option value="recibida" ${item?.estado==='recibida'?'selected':''}>Recibida</option>
+            <option value="cancelada" ${item?.estado==='cancelada'?'selected':''}>Cancelada</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('purForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    if(item){ Object.assign(item, data); }
+    else { STATE.purchases.push({id:uid(), ...data}); }
+    await save('purchases');
+    closeModal(); render(); toast('Orden guardada');
+  };
+}
+
+/* ============================================================
+   PAGE: GANTT
+   ============================================================ */
+function renderGantt(){
+  const rows = [...STATE.ganttTasks].sort((a,b)=>(a.inicio||'').localeCompare(b.inicio||''));
+  return `
+    <div class="page-head">
+      <div><span class="page-eyebrow">Planificación</span><div class="page-title">Gantt</div></div>
+      <button class="btn btn-primary" onclick="openGanttForm()">+ Nueva tarea</button>
+    </div>
+    ${rows.length ? renderGanttChart(rows) : emptyState('📅','Sin tareas planificadas','Agrega la primera fase o tarea de la obra.')}
+  `;
+}
+function renderGanttChart(rows){
+  const dates = rows.flatMap(r=>[r.inicio,r.fin]).filter(Boolean).map(d=>new Date(d));
+  const minDate = new Date(Math.min(...dates));
+  const maxDate = new Date(Math.max(...dates));
+  const totalDays = Math.max(1, (maxDate - minDate)/(1000*60*60*24));
+
+  return `
+    <div class="card">
+      ${rows.map(t=>{
+        const start = new Date(t.inicio);
+        const end = new Date(t.fin || t.inicio);
+        const offsetPct = ((start-minDate)/(1000*60*60*24))/totalDays*100;
+        const widthPct = Math.max((((end-start)/(1000*60*60*24))/totalDays*100), 2);
+        return `
+        <div style="margin-bottom:16px;">
+          <div class="flex-between" style="margin-bottom:5px;">
+            <div style="font-weight:600;font-size:13.5px;">${escapeHtml(t.nombre)} <span class="muted" style="font-weight:400;font-size:12px;">${escapeHtml(t.area)||''}</span></div>
+            <div class="flex gap-8">
+              <span class="muted" style="font-size:12px;">${fmtDate(t.inicio)} → ${fmtDate(t.fin)}</span>
+              <button class="btn btn-sm btn-icon" onclick="openGanttForm('${t.id}')" title="Editar">✎</button>
+              <button class="btn btn-sm btn-icon btn-danger" onclick="deleteItem('ganttTasks','${t.id}','Gantt')" title="Borrar">✕</button>
+            </div>
+          </div>
+          <div style="position:relative;height:18px;background:var(--bg-elev);border:1px solid var(--line);border-radius:3px;">
+            <div style="position:absolute;left:${offsetPct}%;width:${widthPct}%;height:100%;background:var(--line-bright);border-radius:3px;overflow:hidden;">
+              <div style="height:100%;width:${t.progreso||0}%;background:linear-gradient(90deg,var(--copper-dim),var(--copper-bright));"></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+function openGanttForm(id){
+  const item = id ? STATE.ganttTasks.find(x=>x.id===id) : null;
+  openModal(`
+    <div class="modal-head"><div class="modal-title">${item?'Editar':'Nueva'} tarea</div>
+      <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="ganttForm">
+      <div class="field"><label>Nombre de la tarea / fase</label><input name="nombre" required value="${escapeHtml(item?.nombre)||''}"></div>
+      <div class="field"><label>Área</label><input name="area" value="${escapeHtml(item?.area)||''}"></div>
+      <div class="form-row">
+        <div class="field"><label>Inicio</label><input type="date" name="inicio" required value="${item?.inicio||todayISO()}"></div>
+        <div class="field"><label>Fin</label><input type="date" name="fin" required value="${item?.fin||todayISO()}"></div>
+      </div>
+      <div class="field"><label>Progreso (%)</label><input type="number" min="0" max="100" name="progreso" value="${item?.progreso||0}"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('ganttForm').onsubmit = async (e)=>{
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    if(item){ Object.assign(item, data); }
+    else { STATE.ganttTasks.push({id:uid(), ...data}); }
+    await save('ganttTasks');
+    closeModal(); render(); toast('Tarea guardada');
+  };
+}
+
+/* ---------- Generic delete ---------- */
+async function deleteItem(key, id, label){
+  STATE[key] = STATE[key].filter(x=>x.id!==id);
+  await save(key);
+  render();
+  toast(label+': elemento eliminado');
+}
+
+/* ---------- Init ---------- */
+async function init(){
+  buildNav();
+  document.getElementById('content').innerHTML = `<div class="empty"><div class="empty-icon">⏳</div><div class="empty-title">Cargando ENTH…</div></div>`;
+  await loadAll();
+  render();
+}
+init();
+</script>
+</body>
+</html>
